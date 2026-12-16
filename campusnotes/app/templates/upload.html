@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Upload a material</h1>
+<div class="alert alert-info">Only PDF, JPG and PNG files under 10 MB. Do not upload solutions to current-term graded work.</div>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-2"><label for="title" class="form-label">Title</label>
+    <input id="title" name="title" class="form-control" value="{{ form.title if form else '' }}"></div>
+  <div class="mb-2"><label for="course" class="form-label">Course</label>
+    <select id="course" name="course" class="form-select">
+      {% for c in courses %}<option value="{{ c.code }}" {% if c.code == chosen_course %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="mb-2"><label for="type" class="form-label">Type</label>
+    <select id="type" name="type" class="form-select">
+      <option value="NOTES">Notes</option><option value="PAST_EXAM">Past exam</option><option value="SOLUTION">Solution</option>
+    </select></div>
+  <div class="mb-3"><label for="file" class="form-label">File</label>
+    <input id="file" type="file" name="file" class="form-control"></div>
+  <button class="btn btn-primary">Upload</button>
+</form>
+{% endblock %}

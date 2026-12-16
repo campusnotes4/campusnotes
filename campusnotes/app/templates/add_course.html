@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Add a course</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-2"><label for="code" class="form-label">Course code</label><input id="code" name="code" class="form-control"></div>
+  <div class="mb-3"><label for="name" class="form-label">Course name</label><input id="name" name="name" class="form-control"></div>
+  <button class="btn btn-primary">Add</button>
+</form>
+{% endblock %}

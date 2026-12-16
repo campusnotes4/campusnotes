@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Search: {{ q }}</h1>
+{% if results %}
+<ul class="list-group">
+  {% for m in results %}
+  <li class="list-group-item"><a href="{{ url_for('materials.open_file', material_id=m.id) }}" target="_blank">{{ m.title }}</a>
+    <small class="text-muted">({{ m.course.name }}, {{ m.type.name }}, {{ m.vote_count() }} votes)</small></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No results</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Courses</h1>
+{% if courses %}
+<ul class="list-group">
+  {% for c in courses %}
+  <li class="list-group-item"><a href="{{ url_for('materials.course_page', code=c.code) }}">{{ c.code }} - {{ c.name }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No courses yet</p>
+{% endif %}
+{% if current_user.is_authenticated and current_user.is_admin() %}
+<a class="btn btn-outline-primary mt-3" href="{{ url_for('admin.add_course') }}">Add a course</a>
+{% endif %}
+{% endblock %}

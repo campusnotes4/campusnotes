@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ course.name }} - CampusNotes{% endblock %}
+{% block content %}
+<h1 class="h3">{{ course.code }} - {{ course.name }}</h1>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto">
+    <label for="type" class="form-label">Type</label>
+    <select id="type" name="type" class="form-select form-select-sm">
+      <option value="ALL">All</option>
+      <option value="NOTES" {% if chosen_type == 'NOTES' %}selected{% endif %}>Notes</option>
+      <option value="PAST_EXAM" {% if chosen_type == 'PAST_EXAM' %}selected{% endif %}>Past exams</option>
+      <option value="SOLUTION" {% if chosen_type == 'SOLUTION' %}selected{% endif %}>Solutions</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <label for="sort" class="form-label">Sort</label>
+    <select id="sort" name="sort" class="form-select form-select-sm">
+      <option value="newest">Newest</option>
+      <option value="votes" {% if sort == 'votes' %}selected{% endif %}>Most votes</option>
+    </select>
+  </div>
+  <div class="col-auto align-self-end"><button class="btn btn-sm btn-secondary">Apply</button></div>
+</form>
+<a class="btn btn-primary mb-3" href="{{ url_for('materials.upload', course=course.code) }}">Upload</a>
+{% if materials %}
+<table class="table">
+  <tr><th>Title</th><th>Type</th><th>Uploader</th><th>Date</th><th>Votes</th><th></th></tr>
+  {% for m in materials %}
+  <tr>
+    <td><a href="{{ url_for('materials.open_file', material_id=m.id) }}" target="_blank">{{ m.title }}</a></td>
+    <td>{{ m.type.name }}</td>
+    <td>{{ m.uploader.username }}</td>
+    <td>{{ m.created_at.strftime('%d.%m.%Y') }}</td>
+    <td>{{ m.vote_count() }}</td>
+    <td class="d-flex gap-1">
+      <form method="post" action="{{ url_for('materials.upvote', material_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-success">{% if m.id in voted %}Remove vote{% else %}Upvote{% endif %}</button>
+      </form>
+      <form method="post" action="{{ url_for('materials.report', material_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="reason" value="Breaks the rules">
+        <button class="btn btn-sm btn-outline-danger" {% if m.id in reported %}disabled{% endif %}>Report</button>
+      </form>
+      {% if current_user.is_authenticated and m.uploader_id == current_user.id %}
+      <form method="post" action="{{ url_for('materials.delete_own', material_id=m.id) }}" onsubmit="return confirm('Delete this material?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-secondary">Delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No materials yet</p>
+{% endif %}
+{% endblock %}

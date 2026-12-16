@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/claude/campusnotes
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.5, cov-7.1.0, locust-2.48.0
+collected 95 items
+
+tests/integration/test_admin_api.py ........                             [  8%]
+tests/integration/test_auth_api.py ......                                [ 14%]
+tests/integration/test_courses_api.py .....                              [ 20%]
+tests/integration/test_files_api.py ....                                 [ 24%]
+tests/integration/test_report_api.py ....                                [ 28%]
+tests/integration/test_search_api.py .....                               [ 33%]
+tests/integration/test_security_api.py ...                               [ 36%]
+tests/integration/test_upload_api.py ........                            [ 45%]
+tests/integration/test_vote_api.py ....                                  [ 49%]
+tests/unit/test_account_service.py ........                              [ 57%]
+tests/unit/test_file_storage.py .................                        [ 75%]
+tests/unit/test_moderation_service.py .......                            [ 83%]
+tests/unit/test_search_service.py .....                                  [ 88%]
+tests/unit/test_user_model.py .....                                      [ 93%]
+tests/unit/test_vote_service.py ......                                   [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name               Stmts   Miss  Cover
+--------------------------------------
+app/__init__.py       51      1    98%
+app/admin.py          57      5    91%
+app/auth.py           32      2    94%
+app/materials.py     102      3    97%
+app/models.py         69      1    99%
+app/services.py       80      0   100%
+app/storage.py        34      0   100%
+--------------------------------------
+TOTAL                425     12    97%
+============================== 95 passed in 9.54s ==============================

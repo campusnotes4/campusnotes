@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Reported materials</h1>
+{% if grouped %}
+<table class="table">
+  <tr><th>Material</th><th>Reports</th><th>Reasons</th><th></th></tr>
+  {% for material, reps in grouped.items() %}
+  <tr>
+    <td><a href="{{ url_for('materials.open_file', material_id=material.id) }}" target="_blank">{{ material.title }}</a></td>
+    <td>{{ reps|length }}</td>
+    <td>{% for r in reps %}{{ r.reason }}
+      <form class="d-inline" method="post" action="{{ url_for('admin.dismiss_report_route', report_id=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-link">Dismiss</button></form><br>{% endfor %}</td>
+    <td><form method="post" action="{{ url_for('admin.delete_material_route', material_id=material.id) }}" onsubmit="return confirm('Delete this material?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-danger">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No open reports</p>
+{% endif %}
+{% endblock %}
