@@ -4,14 +4,14 @@ A web app where Yıldız Technical University (YTÜ) students share and find cou
 
 Course files are usually shared in WhatsApp groups, where they get lost between messages. CampusNotes keeps them in one place, organized by course.
 
-> Status: first release is finished. It runs on one computer; there is no public website yet.
+> Status: first release is finished. Live at https://campusnotes.pythonanywhere.com
 
 ## Features
 
 - Sign up, log in, log out
 - Browse courses, filter materials by type, sort by date or votes
 - Upload PDF, JPG and PNG files up to 10 MB
-- Search by title or course name, also with Turkish letters
+- Search by title, course name or course code, also with Turkish letters
 - Upvote a material (one vote per student) and delete your own uploads
 - Report a material with a reason; an admin deletes it or dismisses the report
 - An admin adds courses
@@ -63,8 +63,8 @@ app/
   templates/       HTML pages
 tests/
   conftest.py      fixtures: new app + in-memory database for every test
-  unit/            48 unit tests for 6 components
-  integration/     51 API tests for 15 endpoints + CSRF protection
+  unit/            50 unit tests for 6 components
+  integration/     52 API tests for 15 endpoints + CSRF protection
 perf/
   seed_data.py     500 materials for the load test
   locustfile.py    Locust load test (50 users)
@@ -77,7 +77,7 @@ deploy/            WSGI file template for PythonAnywhere
 ## Run the tests
 
 ```bash
-pytest                      # all 99 tests
+pytest                      # all 102 tests
 pytest tests/unit           # only unit tests
 pytest tests/integration    # only API tests
 pytest --cov=app            # with code coverage

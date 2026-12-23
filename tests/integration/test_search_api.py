@@ -38,3 +38,10 @@ def test_search_works_for_guests_and_empty_query(client):
     res = client.get("/search?q=")
     assert res.status_code == 200
     assert b"No results" in res.data
+
+
+def test_search_by_course_code_shows_the_course_without_materials(client):
+    make_course("YZM1042", "İş Sağlığı")
+    page = client.get("/search?q=yzm1042").get_data(as_text=True)
+    assert 'href="/courses/YZM1042"' in page
+    assert "No results" not in page
