@@ -8,9 +8,9 @@
 </head>
 <body>
 <nav class="navbar navbar-expand bg-dark navbar-dark mb-3">
-  <div class="container">
+  <div class="container flex-wrap">
     <a class="navbar-brand" href="{{ url_for('materials.index') }}">CampusNotes</a>
-    <form class="d-flex me-auto" action="{{ url_for('materials.search') }}">
+    <form class="d-flex me-auto col-12 col-sm-auto order-last order-sm-0" action="{{ url_for('materials.search') }}">
       <label for="q" class="visually-hidden">Search</label>
       <input id="q" class="form-control form-control-sm" name="q" placeholder="Search notes" value="{{ q or '' }}">
     </form>

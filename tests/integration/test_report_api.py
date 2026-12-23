@@ -36,3 +36,11 @@ def test_report_as_guest_redirects_to_login(client, app, student, course):
     res = client.post(f"/materials/{material.id}/report", data={"reason": "x"})
     assert res.status_code == 302
     assert "/auth/login" in res.headers["Location"]
+
+
+def test_student_can_write_a_reason_on_the_course_page(client, app, student, course):
+    make_material(course, make_user("owner"), app=app)
+    login(client)
+    page = client.get("/courses/MAT1071").get_data(as_text=True)
+    assert 'name="reason"' in page
+    assert 'type="hidden" name="reason"' not in page

@@ -64,7 +64,7 @@ app/
 tests/
   conftest.py      fixtures: new app + in-memory database for every test
   unit/            48 unit tests for 6 components
-  integration/     50 API tests for 15 endpoints + CSRF protection
+  integration/     51 API tests for 15 endpoints + CSRF protection
 perf/
   seed_data.py     500 materials for the load test
   locustfile.py    Locust load test (50 users)
@@ -77,7 +77,7 @@ deploy/            WSGI file template for PythonAnywhere
 ## Run the tests
 
 ```bash
-pytest                      # all 98 tests
+pytest                      # all 99 tests
 pytest tests/unit           # only unit tests
 pytest tests/integration    # only API tests
 pytest --cov=app            # with code coverage
