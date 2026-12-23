@@ -33,3 +33,13 @@ def test_vote_as_guest_redirects_to_login(client, app, student, course):
 def test_vote_on_unknown_material_returns_404(client, student):
     login(client)
     assert client.post("/materials/9999/vote").status_code == 404
+
+
+def test_guest_who_votes_is_back_on_the_course_page_after_login(client, app, student, course):
+    material = make_material(course, student, app=app)
+    res = client.post(f"/materials/{material.id}/vote",
+                      headers={"Referer": "http://localhost/courses/MAT1071"})
+    res = client.post(res.headers["Location"], data={"username": "ayse", "password": "password123"},
+                      follow_redirects=True)
+    assert res.status_code == 200
+    assert res.request.path == "/courses/MAT1071"

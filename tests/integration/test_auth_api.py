@@ -42,3 +42,17 @@ def test_after_logout_upload_page_needs_login(client, student):
     res = client.get("/upload")
     assert res.status_code == 302
     assert "/auth/login" in res.headers["Location"]
+
+
+def test_login_never_sends_the_user_to_another_website(client, student):
+    for bad in ("//example.com", "/\\example.com", "https://example.com"):
+        res = client.post("/auth/login", query_string={"next": bad},
+                          data={"username": "ayse", "password": "password123"})
+        assert res.headers["Location"] == "/"
+        client.get("/auth/logout")
+
+
+def test_login_returns_to_the_page_the_guest_wanted(client, student, course):
+    res = client.get("/upload?course=MAT1071")
+    res = client.post(res.headers["Location"], data={"username": "ayse", "password": "password123"})
+    assert res.headers["Location"] == "/upload?course=MAT1071"

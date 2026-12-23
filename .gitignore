@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+.coverage
+
+# Secrets and local data: never in GitHub (NFR-11)
+.env
+instance/
+uploads/
+perf_uploads/
