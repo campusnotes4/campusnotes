@@ -8,8 +8,8 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from . import db
 from .models import Course, Material, MaterialType, Report, Vote
-from .services import (ServiceError, delete_material, report_material,
-                       search_materials, toggle_vote)
+from .services import (ServiceError, courses_in_order, delete_material, report_material,
+                       search_courses, search_materials, toggle_vote)
 from .storage import FileStorage
 
 materials_bp = Blueprint("materials", __name__)
@@ -28,7 +28,7 @@ def get_material_or_404(material_id):
 
 @materials_bp.route("/")
 def index():
-    courses = Course.query.order_by(Course.name).all()  # FR-6: alphabetical
+    courses = courses_in_order()  # FR-6: alphabetical
     return render_template("index.html", courses=courses)
 
 
@@ -63,7 +63,7 @@ def course_page(code):
 @materials_bp.route("/upload", methods=["GET", "POST"])
 @login_required
 def upload():
-    courses = Course.query.order_by(Course.name).all()
+    courses = courses_in_order()
     if request.method == "GET":
         return render_template("upload.html", courses=courses,
                                chosen_course=request.args.get("course"))
@@ -107,8 +107,8 @@ def open_file(material_id):
 @materials_bp.route("/search")
 def search():
     q = request.args.get("q", "")
-    results = search_materials(q)
-    return render_template("search.html", q=q, results=results)
+    return render_template("search.html", q=q, courses=search_courses(q),
+                           materials=search_materials(q))
 
 
 @materials_bp.route("/materials/<int:material_id>/vote", methods=["POST"])

@@ -1,5 +1,5 @@
 """Unit tests - Component 4: search service (search_materials, FR-15, FR-16)."""
-from app.services import search_materials
+from app.services import courses_in_order, search_courses, search_materials
 from tests.conftest import make_course, make_material, make_user
 
 
@@ -45,3 +45,18 @@ def test_search_works_with_turkish_capital_letters(app):
     setup_data()
     assert titles(search_materials("istatistik")) == ["İstatistik final 2025"]
     assert titles(search_materials("OLASILIK")) == ["İstatistik final 2025"]
+
+
+def test_search_finds_by_course_code_with_or_without_a_space(app):
+    setup_data()
+    make_course("MATH 1072", "Calculus II")
+    assert titles(search_materials("mat2061")) == ["İstatistik final 2025"]
+    assert [c.code for c in search_courses("math1072")] == ["MATH 1072"]
+    assert [c.code for c in search_courses("MATH 1072")] == ["MATH 1072"]
+    assert search_courses(" ") == []
+
+
+def test_courses_are_in_order_with_small_letters_too(app):
+    for code, name in (("A", "Veri Yapıları"), ("B", "istatistik"), ("C", "mat 1")):
+        make_course(code, name)
+    assert [c.name for c in courses_in_order()] == ["istatistik", "mat 1", "Veri Yapıları"]

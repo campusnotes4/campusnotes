@@ -59,6 +59,24 @@ def simplify(text):
     return (text or "").translate(TURKISH_TO_SIMPLE).lower()
 
 
+def courses_in_order():
+    """All courses from A to Z. Small and capital letters count the same (FR-6)."""
+    return sorted(Course.query.all(), key=lambda course: simplify(course.name))
+
+
+def course_matches(course, q):
+    """True if the simplified text q is in the course name or code ("math1071" finds "MATH 1071")."""
+    code = simplify(course.code).replace(" ", "")
+    return q in simplify(course.name) or q.replace(" ", "") in code
+
+
+def search_courses(q):
+    q = simplify(q).strip()
+    if not q:
+        return []
+    return [course for course in courses_in_order() if course_matches(course, q)]
+
+
 def search_materials(q):
     q = simplify(q).strip()
     if not q:
@@ -70,7 +88,7 @@ def search_materials(q):
                      .order_by(Material.created_at.desc()).all())
     results = []
     for material in all_materials:
-        if q in simplify(material.title) or q in simplify(material.course.name):
+        if q in simplify(material.title) or course_matches(material.course, q):
             results.append(material)
     return results
 
