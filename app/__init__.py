@@ -5,8 +5,9 @@ to get a fresh app with an empty in-memory database for every test.
 """
 import os
 import secrets
+from urllib.parse import urlparse
 
-from flask import Flask, render_template
+from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFError, CSRFProtect
@@ -59,8 +60,17 @@ def create_app(config=None):
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
-    login_manager.login_view = "auth.login"  # guests are sent here (FR-12)
-    login_manager.login_message = "Please log in first."
+
+    @login_manager.unauthorized_handler
+    def send_guest_to_login():
+        """Guests go to the log-in page first, then back to where they were (FR-12)."""
+        flash("Please log in first.")
+        page = request.full_path.rstrip("?")
+        if request.method == "POST":
+            # A vote or report button is not a page we can open again,
+            # so go back to the page the button was on
+            page = urlparse(request.referrer or "").path or "/"
+        return redirect(url_for("auth.login", next=page))
 
     from .auth import auth_bp
     from .materials import materials_bp
@@ -79,6 +89,10 @@ def create_app(config=None):
     def not_found(error):
         message = getattr(error, "description", None) or "Page not found"
         return render_template("error.html", message=message), 404
+
+    @app.errorhandler(405)
+    def wrong_method(error):
+        return render_template("error.html", message="This page cannot be opened directly"), 405
 
     @app.errorhandler(CSRFError)
     def csrf_error(error):

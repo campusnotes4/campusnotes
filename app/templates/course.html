@@ -23,6 +23,7 @@
 </form>
 <a class="btn btn-primary mb-3" href="{{ url_for('materials.upload', course=course.code) }}">Upload</a>
 {% if materials %}
+<div class="table-responsive">
 <table class="table">
   <tr><th>Title</th><th>Type</th><th>Uploader</th><th>Date</th><th>Votes</th><th></th></tr>
   {% for m in materials %}
@@ -36,8 +37,11 @@
       <form method="post" action="{{ url_for('materials.upvote', material_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-sm btn-outline-success">{% if m.id in voted %}Remove vote{% else %}Upvote{% endif %}</button>
       </form>
-      <form method="post" action="{{ url_for('materials.report', material_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="reason" value="Breaks the rules">
+      <form class="d-flex gap-1" method="post" action="{{ url_for('materials.report', material_id=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if m.id not in reported %}
+        <label for="reason-{{ m.id }}" class="visually-hidden">Reason for reporting {{ m.title }}</label>
+        <input id="reason-{{ m.id }}" name="reason" class="form-control form-control-sm" placeholder="Reason" maxlength="200" required>
+        {% endif %}
         <button class="btn btn-sm btn-outline-danger" {% if m.id in reported %}disabled{% endif %}>Report</button>
       </form>
       {% if current_user.is_authenticated and m.uploader_id == current_user.id %}
@@ -49,6 +53,7 @@
   </tr>
   {% endfor %}
 </table>
+</div>
 {% else %}
 <p>No materials yet</p>
 {% endif %}

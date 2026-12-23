@@ -7,6 +7,11 @@ from .services import ServiceError, authenticate, register_user
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
+def is_our_page(path):
+    """Only go to a page of our own site after log in: "//other.com" is another website."""
+    return bool(path) and path.startswith("/") and not path.startswith(("//", "/\\"))
+
+
 @auth_bp.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
@@ -28,7 +33,7 @@ def login():
             return render_template("login.html", error="Wrong username or password"), 401
         login_user(user)
         next_page = request.args.get("next")
-        if next_page and next_page.startswith("/"):
+        if is_our_page(next_page):
             return redirect(next_page)
         return redirect(url_for("materials.index"))
     return render_template("login.html")
